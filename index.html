@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>USE ANY SEMIJOIAS — Catálogo Digital & Gestão</title>
+  <style>
+    :root { --bg: #faf8f5; --card: #ffffff; --text: #2c2420; --gold: #b8860b; --border: #e5dec9; }
+    body.high-contrast { --bg: #000000; --card: #121212; --text: #ffff00; --gold: #00ffff; --border: #ffffff; }
+    body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; transition: 0.2s; }
+    body.large-font { font-size: 1.2rem; }
+    header { background: var(--card); border-bottom: 2px solid var(--gold); padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    h1 { margin: 0; color: var(--gold); letter-spacing: 1px; font-size: 1.4rem; }
+    .a11y-bar button, .tabs button { padding: 0.5rem 0.9rem; border: 1px solid var(--gold); background: transparent; color: var(--text); cursor: pointer; border-radius: 6px; font-weight: 600; }
+    .tabs button.active { background: var(--gold); color: #fff; }
+    main { max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+    .filters { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.2rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 1.2rem; display: flex; flex-direction: column; justify-content: space-between; }
+    .badge { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 20px; font-size: 0.8rem; font-weight: bold; }
+    .in-stock { background: #d4edda; color: #155724; }
+    .out-stock { background: #f8d7da; color: #721c24; }
+    .btn-wpp { display: block; text-align: center; background: #25d366; color: #fff; text-decoration: none; padding: 0.7rem; border-radius: 6px; font-weight: bold; margin-top: 1rem; }
+    .btn-disabled { display: block; text-align: center; background: #999; color: #fff; padding: 0.7rem; border-radius: 6px; margin-top: 1rem; cursor: not-allowed; }
+    table { width: 100%; border-collapse: collapse; background: var(--card); }
+    th, td { padding: 0.8rem; border: 1px solid var(--border); text-align: left; }
+    footer { text-align: center; padding: 2rem 1rem; font-size: 0.85rem; opacity: 0.85; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>USE ANY SEMIJOIAS</h1>
+      <small>Catálogo Digital e Gestão de Estoque • Alinhado ao ODS 8</small>
+    </div>
+    <div class="a11y-bar" aria-label="Recursos de Acessibilidade">
+      <button onclick="document.body.classList.toggle('high-contrast')" aria-label="Alternar Alto Contraste">🌓 Alto Contraste</button>
+      <button onclick="document.body.classList.toggle('large-font')" aria-label="Aumentar Tamanho da Fonte">🔍 A+ Fonte</button>
+    </div>
+    <nav class="tabs">
+      <button id="tab-vitrine" class="active" onclick="mudarAba('vitrine')">Vitrine do Cliente</button>
+      <button id="tab-admin" onclick="mudarAba('admin')">Painel da Lojista</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="sec-vitrine">
+      <div class="filters" role="group" aria-label="Filtrar por categoria">
+        <button onclick="filtrar('Todos')">Todos</button>
+        <button onclick="filtrar('Anéis')">Anéis</button>
+        <button onclick="filtrar('Colares')">Colares</button>
+        <button onclick="filtrar('Brincos')">Brincos</button>
+      </div>
+      <div id="lista-produtos" class="grid"></div>
+    </section>
+
+    <section id="sec-admin" style="display:none;">
+      <h2>Gestão Rápida de Disponibilidade (Lojista)</h2>
+      <table>
+        <thead><tr><th>Peça</th><th>Categoria</th><th>Preço</th><th>Status</th><th>Ação</th></tr></thead>
+        <tbody id="tabela-estoque"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>MVP USE ANY SEMIJOIAS — Impulsionando o microempreendedorismo local (ODS 8: Trabalho Decente e Crescimento Económico)</footer>
+
+  <script>
+    const itens = [
+      { id: 1, nome: "Anel Solitário Dourado", categoria: "Anéis", preco: 120.00, disponivel: true },
+      { id: 2, nome: "Colar Ponto de Luz", categoria: "Colares", preco: 150.00, disponivel: true },
+      { id: 3, nome: "Brinco Argola Cravejada", categoria: "Brincos", preco: 95.00, disponivel: false },
+      { id: 4, nome: "Pulseira Elos Banhada a Ouro", categoria: "Colares", preco: 135.00, disponivel: true }
+    ];
+    let categoriaAtual = "Todos";
+
+    function renderizar() {
+      const filtrados = categoriaAtual === "Todos" ? itens : itens.filter(i => i.categoria === categoriaAtual);
+      document.getElementById("lista-produtos").innerHTML = filtrados.map(p => {
+        const msg = encodeURIComponent(`Olá! Tenho interesse na peça ${p.nome} (R$ ${p.preco.toFixed(2)}) da USE ANY SEMIJOIAS.`);
+        return `
+          <article class="card">
+            <div>
+              <span class="badge ${p.disponivel ? 'in-stock' : 'out-stock'}">${p.disponivel ? 'Em estoque' : 'Esgotado'}</span>
+              <h3>${p.nome}</h3>
+              <p>Categoria: ${p.categoria}</p>
+              <strong>R$ ${p.preco.toFixed(2)}</strong>
+            </div>
+            ${p.disponivel
+              ? `<a class="btn-wpp" href="https://wa.me/5579999999999?text=${msg}" target="_blank">Encomendar via WhatsApp</a>`
+              : `<span class="btn-disabled">Indisponível no momento</span>`}
+          </article>`;
+      }).join("");
+
+      document.getElementById("tabela-estoque").innerHTML = itens.map(p => `
+        <tr>
+          <td>${p.nome}</td>
+          <td>${p.categoria}</td>
+          <td>R$ ${p.preco.toFixed(2)}</td>
+          <td>${p.disponivel ? 'Disponível' : 'Esgotado'}</td>
+          <td><button onclick="alternar(${p.id})">Alterar Status</button></td>
+        </tr>`).join("");
+    }
+
+    function filtrar(cat) { categoriaAtual = cat; renderizar(); }
+    function alternar(id) { const item = itens.find(i => i.id === id); item.disponivel = !item.disponivel; renderizar(); }
+    function mudarAba(aba) {
+      document.getElementById("sec-vitrine").style.display = aba === "vitrine" ? "block" : "none";
+      document.getElementById("sec-admin").style.display = aba === "admin" ? "block" : "none";
+      document.getElementById("tab-vitrine").classList.toggle("active", aba === "vitrine");
+      document.getElementById("tab-admin").classList.toggle("active", aba === "admin");
+    }
+    renderizar();
+  </script>
+</body>
+</html>
